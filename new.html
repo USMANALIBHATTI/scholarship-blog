@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholarships & Jobs Blog</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f9; }
+    header { background: #0077b6; color: white; padding: 15px; text-align: center; }
+    nav { text-align: center; padding: 10px; background: #023e8a; }
+    nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    .container { width: 90%; max-width: 800px; margin: 20px auto; }
+    .post { background: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .post img { max-width: 100%; border-radius: 8px; }
+    .post h3 { margin: 10px 0; }
+    .admin { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+    button { background: #0077b6; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #023e8a; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Scholarships & Jobs Updates</h1>
+  <p>Latest International Scholarships, Jobs & Opportunities</p>
+</header>
+
+<nav>
+  <a href="#" onclick="showPage('home')">Home</a>
+  <a href="#" onclick="showPage('admin')">Admin Dashboard</a>
+</nav>
+
+<div class="container">
+  <!-- Homepage -->
+  <div id="home">
+    <h2>Latest Opportunities</h2>
+    <div id="posts"></div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin" class="admin">
+    <h2>Add New Post</h2>
+    <input type="text" id="title" placeholder="Enter title (e.g. Scholarship in USA)">
+    <textarea id="description" placeholder="Enter description"></textarea>
+    <input type="file" id="image">
+    <button onclick="addPost()">Upload Post</button>
+  </div>
+</div>
+
+<script>
+  function showPage(page) {
+    document.getElementById("home").style.display = (page === 'home') ? "block" : "none";
+    document.getElementById("admin").style.display = (page === 'admin') ? "block" : "none";
+  }
+
+  // Load saved posts
+  window.onload = function() {
+    let savedPosts = JSON.parse(localStorage.getItem("posts")) || [];
+    savedPosts.forEach(post => displayPost(post));
+  };
+
+  function addPost() {
+    let title = document.getElementById("title").value;
+    let desc = document.getElementById("description").value;
+    let imageInput = document.getElementById("image").files[0];
+
+    if (!title || !desc || !imageInput) {
+      alert("Please fill all fields!");
+      return;
+    }
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      let post = { title: title, description: desc, image: e.target.result };
+
+      // Save to localStorage
+      let posts = JSON.parse(localStorage.getItem("posts")) || [];
+      posts.push(post);
+      localStorage.setItem("posts", JSON.stringify(posts));
+
+      // Display on page
+      displayPost(post);
+
+      // Clear form
+      document.getElementById("title").value = "";
+      document.getElementById("description").value = "";
+      document.getElementById("image").value = "";
+      alert("Post Added Successfully!");
+    };
+    reader.readAsDataURL(imageInput);
+  }
+
+  function displayPost(post) {
+    let postsDiv = document.getElementById("posts");
+    let div = document.createElement("div");
+    div.className = "post";
+    div.innerHTML = `<img src="${post.image}" alt="Post Image">
+                     <h3>${post.title}</h3>
+                     <p>${post.description}</p>`;
+    postsDiv.prepend(div); // newest post on top
+  }
+</script>
+
+</body>
+</html>
